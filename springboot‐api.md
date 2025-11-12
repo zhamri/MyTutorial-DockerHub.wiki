@@ -16,5 +16,42 @@ CREATE TABLE user (
   CHECK (category IN ('student','academic','staff','other'))
 ) ENGINE=InnoDB;
 ```
+
+## Docker Compose File
+```
+version: "3.9"
+
+services:
+  zhamri-cms-api:
+    image: zhamri/springboot-api:0.0.1
+    container_name: springboot-api-prod
+    ports:
+      - "8080:8080"                          # host:container
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+      # MySQL on Mac host (container -> host)
+      # If your MySQL doesn't use SSL (common on local Mac):
+      DB_URL: jdbc:mysql://host.docker.internal:3306/cmsdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      # If you enable SSL later, switch to:
+      # DB_URL: jdbc:mysql://host.docker.internal:3306/cmsdb?useSSL=true&requireSSL=true&serverTimezone=UTC
+
+      DB_USERID: ${ZHAMRI_DB_USER}
+      DB_PASSWORD: ${ZHAMRI_DB_PASSWORD}
+      DB_DRIVER: com.mysql.cj.jdbc.Driver
+      DB_DIALECT: org.hibernate.dialect.MySQLDialect
+    env_file:
+      - .env
+
+    # Healthcheck (requires Actuator health exposed in prod)
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+    restart: unless-stopped
+```
+
 ## Reference:
 1. https://hub.docker.com/r/zhamri/springboot-api
