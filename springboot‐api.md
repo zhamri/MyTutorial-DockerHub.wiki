@@ -18,6 +18,7 @@ CREATE TABLE user (
 ```
 
 ## Docker Compose File
+docker-compose.prod.yml
 ```
 version: "3.9"
 
