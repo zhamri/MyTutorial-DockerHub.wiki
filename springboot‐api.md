@@ -19,7 +19,7 @@ CREATE TABLE user (
 
 ## Docker Compose File
 docker-compose.prod.yml
-```
+```yml
 version: "3.9"
 
 services:
@@ -53,6 +53,10 @@ services:
 
     restart: unless-stopped
 ```
+
+## How to test
+1. http://localhost:8080/zhamri
+2. http://localhost:8080/users
 
 ## Reference:
 1. https://hub.docker.com/r/zhamri/springboot-api
